@@ -2,7 +2,7 @@
 Contributors: hlebarov
 Requires at least: 6.6
 Requires PHP: 8.1
-Stable tag: 0.3.0
+Stable tag: 0.4.0
 License: GPL-2.0-or-later
 
 A carousel block built on CSS scroll snap, scroll buttons and scroll markers.
@@ -19,6 +19,8 @@ In browsers that support CSS scroll buttons and scroll markers (Chrome and Edge 
 Mouse drag is optional: click and drag to scroll on desktop. Touch swiping always works.
 
 Autoplay is optional. A pause button can be shown for it (off by default). Autoplay pauses on hover, stops on keyboard focus or interaction, and does not start when reduced motion is requested.
+
+Autoplay can be continuous: the track scrolls at a steady speed (seconds per slide) and loops through copies of the slides, which are hidden from assistive technology and the tab order. It pauses on hover and while a pointer is pressed, and stops on keyboard interaction.
 
 Styling is driven by CSS custom properties on .wp-block-hlb-carousel, so themes can restyle controls without overriding selectors:
 

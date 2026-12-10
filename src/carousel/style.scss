@@ -216,6 +216,17 @@ $chevron-right: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' vi
 	scroll-snap-stop: always;
 }
 
+// Continuous autoplay (view.js): the script scrolls the track, so no snapping.
+.hlb-carousel__clone {
+	box-sizing: border-box;
+	min-width: 0;
+}
+
+.wp-block-hlb-carousel.is-continuous.is-ready > .hlb-carousel__track {
+	scroll-behavior: auto;
+	scroll-snap-type: none;
+}
+
 // Mouse drag (view.js). Snapping is off while dragging and settling.
 .wp-block-hlb-carousel.is-draggable.is-ready > .hlb-carousel__track {
 	cursor: grab;

@@ -23,6 +23,7 @@ if ( ! $hlb_count ) {
 $hlb_arrows   = ! empty( $attributes['showArrows'] );
 $hlb_markers  = ! empty( $attributes['showMarkers'] );
 $hlb_autoplay = ! empty( $attributes['autoplay'] );
+$hlb_flow     = $hlb_autoplay && ! empty( $attributes['continuous'] );
 $hlb_pause    = $hlb_autoplay && ! empty( $attributes['showPause'] );
 $hlb_style    = in_array( $attributes['markerStyle'] ?? '', [ 'dots', 'numbers', 'labels' ], true ) ? $attributes['markerStyle'] : 'dots';
 $hlb_position = 'before' === ( $attributes['markerPosition'] ?? '' ) ? 'before' : 'after';
@@ -40,6 +41,7 @@ $hlb_classes = array_filter(
 		! empty( $attributes['oneAtATime'] ) ? 'is-one-at-a-time' : '',
 		// Front end only: the editor does not run the view script.
 		! empty( $attributes['mouseDrag'] ) ? 'is-draggable' : '',
+		$hlb_flow ? 'is-continuous' : '',
 	]
 );
 
@@ -99,6 +101,9 @@ $hlb_context = [
 	'autoplay' => $hlb_autoplay,
 	'drag'     => ! empty( $attributes['mouseDrag'] ),
 	'interval' => max( 3, (int) ( $attributes['interval'] ?? 6 ) ),
+	'continuous' => $hlb_flow,
+	'speed'    => max( 0.5, (float) ( $attributes['speed'] ?? 2 ) ),
+	'held'     => false,
 	'playing'  => $hlb_autoplay,
 	'hover'    => false,
 	'hidden'   => false,

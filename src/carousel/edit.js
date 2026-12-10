@@ -51,6 +51,8 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 		autoplay,
 		showPause,
 		interval,
+		continuous,
+		speed,
 	} = attributes;
 
 	const count = useSelect( select => select( blockEditorStore ).getBlockCount( clientId ), [ clientId ] );
@@ -271,6 +273,28 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 						/>
 					) }
 					{ autoplay && (
+						<ToggleControl
+							__nextHasNoMarginBottom
+							checked={ continuous }
+							help={ __( 'Scrolls at a steady speed without stopping and loops back to the first slide, like a ticker.', 'hlb-carousel' ) }
+							label={ __( 'Continuous', 'hlb-carousel' ) }
+							onChange={ next => setAttributes( { continuous: next } ) }
+						/>
+					) }
+					{ autoplay && continuous && (
+						<RangeControl
+							__next40pxDefaultSize
+							__nextHasNoMarginBottom
+							help={ __( 'Seconds each slide takes to scroll by its own width. Lower is faster.', 'hlb-carousel' ) }
+							label={ __( 'Speed', 'hlb-carousel' ) }
+							max={ 10 }
+							min={ 0.5 }
+							step={ 0.5 }
+							value={ speed }
+							onChange={ next => setAttributes( { speed: next } ) }
+						/>
+					) }
+					{ autoplay && ! continuous && (
 						<RangeControl
 							__next40pxDefaultSize
 							__nextHasNoMarginBottom

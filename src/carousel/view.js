@@ -208,6 +208,12 @@ function enableDrag( context, track ) {
 		const moved = Math.abs( track.scrollLeft ) - Math.abs( left );
 		const target = dragTarget( track, from, Math.sign( moved ), Math.abs( moved ) );
 
+		// Continuous autoplay never snaps: carry on from wherever the drag ended.
+		if ( context.continuous ) {
+			release();
+			return;
+		}
+
 		// Snapping comes back once the scroll lands; the timeout covers no scroll at all.
 		track.addEventListener( 'scrollend', release );
 		settle = window.setTimeout( release, 1000 );
@@ -230,6 +236,110 @@ function enableDrag( context, track ) {
 		track.removeEventListener( 'pointerup', up );
 		track.removeEventListener( 'pointercancel', up );
 		track.removeEventListener( 'dragstart', noNativeDrag );
+	};
+}
+
+/**
+ * @param {Object} context Carousel context.
+ * @return {boolean} Whether autoplay should be moving now.
+ */
+const shouldPlay = context => context.autoplay && context.playing && ! context.hover && ! context.held && ! context.hidden && ! context.offscreen;
+
+/**
+ * Copy of a slide for the continuous loop, hidden from assistive technology and
+ * the tab order. Not inert, so it still reacts to hover and clicks like the original.
+ *
+ * @param {HTMLElement} slide Slide.
+ * @return {HTMLElement} Clone.
+ */
+function cloneSlide( slide ) {
+	const clone = slide.cloneNode( true );
+
+	clone.classList.replace( 'hlb-carousel__slide', 'hlb-carousel__clone' );
+	clone.removeAttribute( 'role' );
+	clone.removeAttribute( 'aria-roledescription' );
+	clone.removeAttribute( 'aria-label' );
+	clone.removeAttribute( 'data-hlb-index' );
+	clone.setAttribute( 'aria-hidden', 'true' );
+
+	[ clone, ...clone.querySelectorAll( '[id]' ) ].forEach( node => node.removeAttribute( 'id' ) );
+	clone.querySelectorAll( 'a[href], button, input, select, textarea, iframe, [tabindex], [contenteditable]' ).forEach( node => node.setAttribute( 'tabindex', '-1' ) );
+
+	return clone;
+}
+
+/**
+ * Continuous autoplay: scrolls the track at a steady speed and loops through
+ * copies of the slides appended after the last one.
+ *
+ * @param {Object}      context Carousel context.
+ * @param {HTMLElement} track   Track.
+ * @return {Function} Cleanup.
+ */
+function runContinuous( context, track ) {
+	const slides = slidesOf( track );
+	const clones = [];
+	const sign = 'rtl' === getComputedStyle( track ).direction ? -1 : 1;
+	let period = 0;
+	let position = Math.abs( track.scrollLeft );
+	let last = 0;
+	let frame = 0;
+
+	// Width of one full set of slides; enough copies to fill the view past it.
+	const measure = () => {
+		do {
+			slides.forEach( slide => clones.push( track.appendChild( cloneSlide( slide ) ) ) );
+			period = clones[ 0 ].offsetLeft - slides[ 0 ].offsetLeft;
+		} while ( period > 0 && track.scrollWidth < period + track.clientWidth && clones.length < slides.length * 10 );
+	};
+
+	const resize = new ResizeObserver( () => {
+		period = clones[ 0 ].offsetLeft - slides[ 0 ].offsetLeft;
+
+		if ( period > 0 && track.scrollWidth < period + track.clientWidth ) {
+			measure();
+		}
+	} );
+
+	const tick = now => {
+		frame = window.requestAnimationFrame( tick );
+
+		const elapsed = last ? Math.min( now - last, 100 ) : 0;
+		last = now;
+
+		if ( ! shouldPlay( context ) || period <= 0 ) {
+			position = Math.abs( track.scrollLeft );
+			return;
+		}
+
+		position += ( period / slides.length / context.speed ) * ( elapsed / 1000 );
+
+		if ( position >= period ) {
+			position -= period;
+		}
+
+		track.scrollLeft = sign * position;
+	};
+
+	const release = withScope( () => {
+		context.held = false;
+	} );
+
+	if ( slides.length ) {
+		measure();
+		resize.observe( track );
+		frame = window.requestAnimationFrame( tick );
+	}
+
+	window.addEventListener( 'pointerup', release );
+	window.addEventListener( 'pointercancel', release );
+
+	return () => {
+		window.cancelAnimationFrame( frame );
+		resize.disconnect();
+		window.removeEventListener( 'pointerup', release );
+		window.removeEventListener( 'pointercancel', release );
+		clones.forEach( clone => clone.remove() );
 	};
 }
 
@@ -260,16 +370,25 @@ const { state, actions } = store( 'hlb/carousel', {
 		 *
 		 */
 		get shouldPlay() {
-			const context = getContext();
-			return context.autoplay && context.playing && ! context.hover && ! context.hidden && ! context.offscreen;
+			return shouldPlay( getContext() );
 		},
 	},
 	actions: {
 		/**
 		 * Any deliberate interaction stops autoplay until play is pressed.
+		 * A continuous carousel only holds while a pointer is pressed.
+		 *
+		 * @param {Event} [event] Triggering event.
 		 */
-		stop() {
-			getContext().playing = false;
+		stop( event ) {
+			const context = getContext();
+
+			if ( context.continuous && 'pointerdown' === event?.type ) {
+				context.held = true;
+				return;
+			}
+
+			context.playing = false;
 		},
 		/**
 		 * Horizontal wheel or trackpad scrolling on the track counts as interaction.
@@ -353,6 +472,11 @@ const { state, actions } = store( 'hlb/carousel', {
 			const track = getElement().ref;
 			const context = getContext();
 
+			// Continuous autoplay has no current slide to track.
+			if ( context.continuous ) {
+				return;
+			}
+
 			window.cancelAnimationFrame( track.hlbFrame );
 			track.hlbFrame = window.requestAnimationFrame( withScope( () => sync( context, track ) ) );
 		},
@@ -395,8 +519,9 @@ const { state, actions } = store( 'hlb/carousel', {
 			const stopDrag = context.drag ? enableDrag( context, track ) : () => {};
 
 			let timer = 0;
+			const stopContinuous = context.continuous ? runContinuous( context, track ) : () => {};
 
-			if ( context.autoplay ) {
+			if ( context.autoplay && ! context.continuous ) {
 				timer = window.setInterval(
 					withScope( () => {
 						if ( ! state.shouldPlay ) {
@@ -414,6 +539,7 @@ const { state, actions } = store( 'hlb/carousel', {
 				visibility.disconnect();
 				document.removeEventListener( 'visibilitychange', onVisibility );
 				window.clearInterval( timer );
+				stopContinuous();
 				stopDrag();
 			};
 		},
