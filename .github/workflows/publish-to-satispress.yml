@@ -29,7 +29,7 @@ env:
 jobs:
   publish:
     name: Copy the release to packages.hlb.dev
-    runs-on: self-hosted
+    runs-on: [self-hosted, prd]
 
     steps:
       - name: Resolve the tag
