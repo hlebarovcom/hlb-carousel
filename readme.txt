@@ -2,7 +2,7 @@
 Contributors: hlebarov
 Requires at least: 6.6
 Requires PHP: 8.1
-Stable tag: 0.4.0
+Stable tag: 0.5.0
 License: GPL-2.0-or-later
 
 A carousel block built on CSS scroll snap, scroll buttons and scroll markers.
@@ -22,9 +22,13 @@ Autoplay is optional. A pause button can be shown for it (off by default). Autop
 
 Autoplay can be continuous: the track scrolls at a steady speed (seconds per slide) and loops through copies of the slides, which are hidden from assistive technology and the tab order. It pauses on hover and while a pointer is pressed, and stops on keyboard interaction.
 
+A counter can be shown (off by default), for example "1 / 4". It counts scroll positions, so when the last slides share one view they count once. It sits between the arrows when they are above or below the slides, and in its own row otherwise. It is hidden from assistive technology, because each slide already announces "N of M", and it is not shown with continuous autoplay.
+
+The slide in view gets the is-current class (.hlb-carousel__slide.is-current), so themes can style it, for example to highlight the centred slide. The first slide has it before the script runs. Continuous autoplay has no current slide.
+
 Styling is driven by CSS custom properties on .wp-block-hlb-carousel, so themes can restyle controls without overriding selectors:
 
---hlb-carousel-gap, --hlb-carousel-control-gap, --hlb-carousel-button-size, --hlb-carousel-button-background, --hlb-carousel-button-hover-background, --hlb-carousel-button-border, --hlb-carousel-icon-prev, --hlb-carousel-icon-next, --hlb-carousel-icon-prev-hover, --hlb-carousel-icon-next-hover, --hlb-carousel-icon-size, --hlb-carousel-marker-size, --hlb-carousel-marker-gap, --hlb-carousel-marker-color, --hlb-carousel-marker-active-color, --hlb-carousel-focus-color.
+--hlb-carousel-gap, --hlb-carousel-control-gap, --hlb-carousel-button-size, --hlb-carousel-button-background, --hlb-carousel-button-hover-background, --hlb-carousel-button-border, --hlb-carousel-icon-prev, --hlb-carousel-icon-next, --hlb-carousel-icon-prev-hover, --hlb-carousel-icon-next-hover, --hlb-carousel-icon-size, --hlb-carousel-marker-size, --hlb-carousel-marker-gap, --hlb-carousel-marker-color, --hlb-carousel-marker-active-color, --hlb-carousel-focus-color, --hlb-carousel-counter-color, --hlb-carousel-counter-font-size, --hlb-carousel-counter-gap.
 
 == Development ==
 
