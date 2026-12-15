@@ -26,12 +26,13 @@ export function gapValue( value ) {
  * @return {string} Class names.
  */
 export function wrapperClasses( attributes ) {
-	const { showArrows, arrowPlacement, arrowsOnHover, showMarkers, markerStyle, markerPosition, snapAlign, oneAtATime } = attributes;
+	const { showArrows, arrowPlacement, arrowsOnHover, showCounter, showMarkers, markerStyle, markerPosition, snapAlign, oneAtATime, autoplay, continuous } = attributes;
 
 	return [
 		showArrows && 'has-arrows',
 		showArrows && `is-arrows-${ arrowPlacement }`,
 		showArrows && 'overlay' === arrowPlacement && arrowsOnHover && 'is-arrows-on-hover',
+		showCounter && ! ( autoplay && continuous ) && 'has-counter',
 		showMarkers && 'has-markers',
 		showMarkers && `is-markers-${ markerPosition }`,
 		showMarkers && `is-markers-${ markerStyle }`,

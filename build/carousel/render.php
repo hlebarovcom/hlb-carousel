@@ -25,6 +25,7 @@ $hlb_markers  = ! empty( $attributes['showMarkers'] );
 $hlb_autoplay = ! empty( $attributes['autoplay'] );
 $hlb_flow     = $hlb_autoplay && ! empty( $attributes['continuous'] );
 $hlb_pause    = $hlb_autoplay && ! empty( $attributes['showPause'] );
+$hlb_counter  = ! empty( $attributes['showCounter'] ) && ! $hlb_flow;
 $hlb_style    = in_array( $attributes['markerStyle'] ?? '', [ 'dots', 'numbers', 'labels' ], true ) ? $attributes['markerStyle'] : 'dots';
 $hlb_position = 'before' === ( $attributes['markerPosition'] ?? '' ) ? 'before' : 'after';
 $hlb_place    = in_array( $attributes['arrowPlacement'] ?? '', [ 'overlay', 'outside', 'below', 'top' ], true ) ? $attributes['arrowPlacement'] : 'overlay';
@@ -34,6 +35,7 @@ $hlb_classes = array_filter(
 		$hlb_arrows ? 'has-arrows' : '',
 		$hlb_arrows ? 'is-arrows-' . $hlb_place : '',
 		$hlb_arrows && 'overlay' === $hlb_place && ! empty( $attributes['arrowsOnHover'] ) ? 'is-arrows-on-hover' : '',
+		$hlb_counter ? 'has-counter' : '',
 		$hlb_markers ? 'has-markers' : '',
 		$hlb_markers ? 'is-markers-' . $hlb_position : '',
 		$hlb_markers ? 'is-markers-' . $hlb_style : '',
@@ -90,12 +92,24 @@ while ( $hlb_html->next_tag( [ 'class_name' => 'hlb-carousel__slide' ] ) ) {
 		$hlb_html->set_attribute( 'data-label', (string) $hlb_index );
 	}
 
+	// Current slide class for themes. Continuous autoplay has no current slide.
+	if ( ! $hlb_flow ) {
+		$hlb_html->set_attribute( 'data-wp-context', (string) wp_json_encode( [ 'index' => $hlb_index - 1 ] ) );
+		$hlb_html->set_attribute( 'data-wp-class--is-current', 'state.isCurrent' );
+
+		if ( 1 === $hlb_index ) {
+			$hlb_html->add_class( 'is-current' );
+		}
+	}
+
 	$hlb_labels[] = '' !== $hlb_name ? $hlb_name : (string) $hlb_index;
 }
 
 $hlb_context = [
 	'count'    => $hlb_count,
 	'current'  => 0,
+	'page'     => 1,
+	'pages'    => $hlb_count,
 	'atStart'  => true,
 	'atEnd'    => $hlb_count < 2,
 	'autoplay' => $hlb_autoplay,
@@ -147,6 +161,14 @@ $hlb_marker_list = static function () use ( $hlb_labels, $hlb_style ): void {
 	<div class="hlb-carousel__track" tabindex="0" role="group" aria-label="<?php esc_attr_e( 'Slides', 'hlb-carousel' ); ?>" data-label-prev="<?php esc_attr_e( 'Previous slide', 'hlb-carousel' ); ?>" data-label-next="<?php esc_attr_e( 'Next slide', 'hlb-carousel' ); ?>" data-wp-bind--aria-live="state.live" data-wp-on-async--scroll="callbacks.sync" data-wp-on--pointerdown="actions.stop" data-wp-on--keydown="actions.stop" data-wp-on-async--wheel="actions.wheel"><?php echo $hlb_html->get_updated_html(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></div>
 	<?php if ( $hlb_arrows ) : ?>
 		<button type="button" class="hlb-carousel__button hlb-carousel__button--next hlb-carousel__fallback" aria-label="<?php esc_attr_e( 'Next slide', 'hlb-carousel' ); ?>" data-wp-on--click="actions.next" data-wp-bind--disabled="context.atEnd"></button>
+	<?php endif; ?>
+	<?php if ( $hlb_counter ) : ?>
+		<?php // Hidden from assistive technology: each slide already announces "N of M". ?>
+		<p class="hlb-carousel__counter" aria-hidden="true" hidden data-wp-bind--hidden="!context.ready">
+			<span class="hlb-carousel__counter-current" data-wp-text="context.page">1</span>
+			<span class="hlb-carousel__counter-separator">/</span>
+			<span class="hlb-carousel__counter-total" data-wp-text="context.pages"><?php echo (int) $hlb_count; ?></span>
+		</p>
 	<?php endif; ?>
 	<?php if ( $hlb_markers && 'after' === $hlb_position ) : ?>
 		<?php $hlb_marker_list(); ?>

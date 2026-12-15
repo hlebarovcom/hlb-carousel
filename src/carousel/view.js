@@ -79,6 +79,24 @@ function sync( context, track ) {
 	context.current = current;
 	context.atStart = left <= 2;
 	context.atEnd = left >= max - 2;
+
+	// Counter: one page per distinct snap position, so slides that share the
+	// last view count once.
+	const stops = [ ...new Set( slides.map( slide => Math.round( snapLeft( track, slide ) ) ) ) ];
+	let page = 0;
+	nearest = Infinity;
+
+	stops.forEach( ( stop, index ) => {
+		const distance = Math.abs( stop - left );
+
+		if ( distance < nearest ) {
+			nearest = distance;
+			page = index;
+		}
+	} );
+
+	context.pages = Math.max( 1, stops.length );
+	context.page = context.atEnd && stops.length ? stops.length : page + 1;
 }
 
 /**
@@ -260,6 +278,9 @@ function cloneSlide( slide ) {
 	clone.removeAttribute( 'aria-roledescription' );
 	clone.removeAttribute( 'aria-label' );
 	clone.removeAttribute( 'data-hlb-index' );
+	clone.removeAttribute( 'data-wp-context' );
+	clone.removeAttribute( 'data-wp-class--is-current' );
+	clone.classList.remove( 'is-current' );
 	clone.setAttribute( 'aria-hidden', 'true' );
 
 	[ clone, ...clone.querySelectorAll( '[id]' ) ].forEach( node => node.removeAttribute( 'id' ) );

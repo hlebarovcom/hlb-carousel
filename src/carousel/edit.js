@@ -45,6 +45,7 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 		showArrows,
 		arrowPlacement,
 		arrowsOnHover,
+		showCounter,
 		showMarkers,
 		markerStyle,
 		markerPosition,
@@ -202,6 +203,13 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 							onChange={ next => setAttributes( { arrowsOnHover: next } ) }
 						/>
 					) }
+					<ToggleControl
+						__nextHasNoMarginBottom
+						checked={ showCounter }
+						help={ __( 'Shows the position, for example "1 / 4". Counts scroll positions, so several slides in view count as one. Hidden with continuous autoplay.', 'hlb-carousel' ) }
+						label={ __( 'Show counter', 'hlb-carousel' ) }
+						onChange={ next => setAttributes( { showCounter: next } ) }
+					/>
 				</PanelBody>
 
 				<PanelBody title={ __( 'Markers', 'hlb-carousel' ) }>
@@ -311,6 +319,13 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 
 			<section { ...blockProps }>
 				<div { ...innerBlocksProps } />
+				{ showCounter && ! ( autoplay && continuous ) && (
+					<p aria-hidden="true" className="hlb-carousel__counter">
+						<span className="hlb-carousel__counter-current">1</span>
+						<span className="hlb-carousel__counter-separator">/</span>
+						<span className="hlb-carousel__counter-total">{ count }</span>
+					</p>
+				) }
 				{ autoplay && showPause && (
 					<button className="hlb-carousel__pause" disabled type="button">
 						{ __( 'Pause slideshow', 'hlb-carousel' ) }
