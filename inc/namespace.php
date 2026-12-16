@@ -9,7 +9,7 @@ declare( strict_types=1 );
 
 namespace HLB\Carousel;
 
-const VERSION = '0.5.1';
+const VERSION = '0.5.2';
 
 /**
  * Hook the plugin into WordPress.

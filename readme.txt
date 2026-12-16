@@ -2,7 +2,7 @@
 Contributors: hlebarov
 Requires at least: 6.6
 Requires PHP: 8.1
-Stable tag: 0.5.1
+Stable tag: 0.5.2
 License: GPL-2.0-or-later
 
 A carousel block built on CSS scroll snap, scroll buttons and scroll markers.
