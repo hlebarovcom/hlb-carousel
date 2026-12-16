@@ -31,7 +31,7 @@ export function wrapperClasses( attributes ) {
 	return [
 		showArrows && 'has-arrows',
 		showArrows && `is-arrows-${ arrowPlacement }`,
-		showArrows && 'overlay' === arrowPlacement && arrowsOnHover && 'is-arrows-on-hover',
+		showArrows && arrowPlacement === 'overlay' && arrowsOnHover && 'is-arrows-on-hover',
 		showCounter && ! ( autoplay && continuous ) && 'has-counter',
 		showMarkers && 'has-markers',
 		showMarkers && `is-markers-${ markerPosition }`,

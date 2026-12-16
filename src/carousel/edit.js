@@ -194,7 +194,7 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 							onChange={ next => setAttributes( { arrowPlacement: next } ) }
 						/>
 					) }
-					{ showArrows && 'overlay' === arrowPlacement && (
+					{ showArrows && arrowPlacement === 'overlay' && (
 						<ToggleControl
 							__nextHasNoMarginBottom
 							checked={ arrowsOnHover }
