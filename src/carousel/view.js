@@ -165,27 +165,50 @@ function enableDrag( context, track ) {
 	let press = null;
 	let settle = 0;
 
+	/**
+	 * Ends free scrolling and stops listening for the scroll to settle.
+	 */
 	const release = () => {
 		track.classList.remove( 'is-free' );
 		track.removeEventListener( 'scrollend', release );
 		window.clearTimeout( settle );
 	};
 
-	// Swallow the click that ends a drag, so links in slides do not open.
+	/**
+	 * Swallows the click that ends a drag, so links in slides do not open.
+	 *
+	 * @param {MouseEvent} event Click event.
+	 */
 	const blockClick = event => {
 		event.preventDefault();
 		event.stopPropagation();
 	};
 
+	/**
+	 * Starts tracking a mouse press on the track.
+	 *
+	 * @param {PointerEvent} event Pointer down event.
+	 */
 	const down = event => {
-		if ( 'mouse' !== event.pointerType || 0 !== event.button || event.target.closest( 'input, textarea, select, [contenteditable]' ) ) {
+		if ( event.pointerType !== 'mouse' || event.button !== 0 || event.target.closest( 'input, textarea, select, [contenteditable]' ) ) {
 			return;
 		}
 
 		release();
-		press = { x: event.clientX, left: track.scrollLeft, from: context.current, id: event.pointerId, dragging: false };
+		press = {
+			x: event.clientX,
+			left: track.scrollLeft,
+			from: context.current,
+			id: event.pointerId,
+			dragging: false,
+		};
 	};
 
+	/**
+	 * Scrolls the track with the pointer while dragging.
+	 *
+	 * @param {PointerEvent} event Pointer move event.
+	 */
 	const move = event => {
 		if ( ! press || event.pointerId !== press.id ) {
 			return;
@@ -207,6 +230,11 @@ function enableDrag( context, track ) {
 		track.scrollLeft = press.left - dx;
 	};
 
+	/**
+	 * Ends the drag and settles on a slide.
+	 *
+	 * @param {PointerEvent} event Pointer up event.
+	 */
 	const up = event => {
 		if ( ! press || event.pointerId !== press.id ) {
 			return;
@@ -220,7 +248,10 @@ function enableDrag( context, track ) {
 		}
 
 		track.classList.remove( 'is-dragging' );
-		track.addEventListener( 'click', blockClick, { capture: true, once: true } );
+		track.addEventListener( 'click', blockClick, {
+			capture: true,
+			once: true,
+		} );
 		window.setTimeout( () => track.removeEventListener( 'click', blockClick, { capture: true } ) );
 
 		const moved = Math.abs( track.scrollLeft ) - Math.abs( left );
@@ -238,7 +269,11 @@ function enableDrag( context, track ) {
 		scrollToSlide( track, target );
 	};
 
-	// Images and links would otherwise start a native drag.
+	/**
+	 * Stops images and links from starting a native drag.
+	 *
+	 * @param {DragEvent} event Drag start event.
+	 */
 	const noNativeDrag = event => event.preventDefault();
 
 	track.addEventListener( 'pointerdown', down );
@@ -300,13 +335,15 @@ function cloneSlide( slide ) {
 function runContinuous( context, track ) {
 	const slides = slidesOf( track );
 	const clones = [];
-	const sign = 'rtl' === getComputedStyle( track ).direction ? -1 : 1;
+	const sign = getComputedStyle( track ).direction === 'rtl' ? -1 : 1;
 	let period = 0;
 	let position = Math.abs( track.scrollLeft );
 	let last = 0;
 	let frame = 0;
 
-	// Width of one full set of slides; enough copies to fill the view past it.
+	/**
+	 * Measures one full set of slides; enough copies fill the view past it.
+	 */
 	const measure = () => {
 		do {
 			slides.forEach( slide => clones.push( track.appendChild( cloneSlide( slide ) ) ) );
@@ -322,6 +359,11 @@ function runContinuous( context, track ) {
 		}
 	} );
 
+	/**
+	 * Advances the continuous scroll by one animation frame.
+	 *
+	 * @param {DOMHighResTimeStamp} now Frame timestamp.
+	 */
 	const tick = now => {
 		frame = window.requestAnimationFrame( tick );
 
@@ -404,7 +446,7 @@ const { state, actions } = store( 'hlb/carousel', {
 		stop( event ) {
 			const context = getContext();
 
-			if ( context.continuous && 'pointerdown' === event?.type ) {
+			if ( context.continuous && event?.type === 'pointerdown' ) {
 				context.held = true;
 				return;
 			}

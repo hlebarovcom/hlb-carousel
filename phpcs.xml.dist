@@ -1,0 +1,29 @@
+<?xml version="1.0"?>
+<ruleset name="HLB Carousel">
+	<description>Human Made coding standards.</description>
+
+	<file>.</file>
+
+	<arg name="extensions" value="php" />
+	<arg name="basepath" value="." />
+	<arg name="parallel" value="8" />
+	<arg value="sp" />
+	<arg name="colors" />
+
+	<!-- Matches the plugin header. -->
+	<config name="testVersion" value="8.1-" />
+	<config name="minimum_wp_version" value="6.6" />
+
+	<rule ref="vendor/humanmade/coding-standards" />
+
+	<rule ref="WordPress.WP.I18n">
+		<properties>
+			<property name="text_domain" type="array">
+				<element value="hlb-carousel" />
+			</property>
+		</properties>
+	</rule>
+	<exclude-pattern>*/build/*</exclude-pattern>
+	<exclude-pattern>*/node_modules/*</exclude-pattern>
+	<exclude-pattern>*/vendor/*</exclude-pattern>
+</ruleset>

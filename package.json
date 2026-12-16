@@ -8,13 +8,23 @@
   "scripts": {
     "build": "wp-scripts build --experimental-modules",
     "start": "wp-scripts start --experimental-modules",
-    "lint:js": "wp-scripts lint-js src",
-    "lint:css": "wp-scripts lint-style 'src/**/*.scss'",
-    "format": "wp-scripts format src"
+    "lint:js": "eslint .",
+    "lint:css": "stylelint '**/*.{css,scss}' --allow-empty-input",
+    "lint": "npm run lint:php && npm run lint:js && npm run lint:css",
+    "lint:php": "composer lint"
   },
   "devDependencies": {
+    "@babel/eslint-parser": "^7.29.20",
+    "@humanmade/eslint-config": "^2.1.0",
+    "@humanmade/stylelint-config": "^1.3.0",
+    "@wordpress/eslint-plugin": "^20.3.0",
     "@wordpress/icons": "^17.0.0",
-    "@wordpress/scripts": "^37.3.0"
+    "@wordpress/scripts": "^37.3.0",
+    "eslint": "^9.39.5",
+    "eslint-plugin-import": "^2.32.0",
+    "eslint-plugin-jsx-a11y": "^6.10.2",
+    "eslint-plugin-react": "^7.37.5",
+    "stylelint": "^16.26.1"
   },
   "overrides": {
     "css-what": "^8.1.0",

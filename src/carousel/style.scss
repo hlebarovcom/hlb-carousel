@@ -501,7 +501,7 @@ $chevron-right: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' vi
 // Overlay arrows shown on hover or keyboard focus. Touch screens always show them.
 @mixin arrow-hidden {
 	opacity: 0;
-	transition: opacity 0.2s ease;
+	transition: opacity 200ms ease;
 }
 
 @media ( hover: hover ) and ( pointer: fine ) {
